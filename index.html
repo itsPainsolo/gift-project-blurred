@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Sister</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@400;700;900&family=Courier+Prime&display=swap');
+
+        body {
+            margin: 0; padding: 0; 
+            background: linear-gradient(135deg, #fdf4f6 0%, #fadadd 100%);
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; font-family: 'Poppins', sans-serif; overflow: hidden;
+        }
+        .app-container {
+            width: 100%; max-width: 400px; height: 100vh; height: 100dvh;
+            background-color: transparent; position: relative; overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.2);
+        }
+        .screen {
+            display: none; width: 100%; height: 100%;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; box-sizing: border-box; text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative; z-index: 10;
+        }
+        .active { display: flex; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .text-maroon { color: #8b2c2c; letter-spacing: 2px; font-size: 0.75em; text-transform: uppercase; font-weight: 700; margin-bottom: 10px; }
+        h2, h3 { color: #d35400; margin: 10px 0; font-family: 'Playfair Display', serif; }
+        p { color: #555; line-height: 1.6; font-size: 0.9em; text-align: left; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95); padding: 25px 20px; border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(139, 44, 44, 0.1); width: 100%;
+            box-sizing: border-box; position: relative;
+        }
+
+        .btn {
+            padding: 14px 35px; background-color: #8b2c2c; color: #fff;
+            border: none; border-radius: 30px; font-family: 'Poppins', sans-serif;
+            font-weight: 700; font-size: 0.9em; cursor: pointer; margin-top: 25px;
+            box-shadow: 0 5px 15px rgba(139, 44, 44, 0.3); transition: transform 0.2s;
+            position: relative; z-index: 100;
+        }
+        .btn:active { transform: scale(0.95); }
+        
+        .bday-container { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 10px; }
+        .bday-bg-text { font-size: 3.0em; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(139, 44, 44, 0.15); line-height: 0.85; position: absolute; z-index: 1; text-transform: uppercase; }
+        .bday-fg-text { font-size: 2.4em; font-weight: 900; color: #7a2020; z-index: 2; position: relative; text-transform: uppercase; line-height: 1; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.05); }
+        
+        .ig-icons { display: flex; gap: 15px; margin-top: 15px; font-size: 1.4em; color: #333; justify-content: flex-start; }
+        .ig-icons span:first-child { color: #e74c3c; } 
+
+        .hero-sticker { width: 140px; margin-bottom: -15px; z-index: 15; position: relative; }
+        .accent-sticker { position: absolute; width: 70px; z-index: 20; }
+        .pos-top-right { top: -30px; right: 10px; }
+
+        .carousel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 15px; padding-bottom: 15px; margin-top: 15px; -webkit-overflow-scrolling: touch; }
+        .carousel::-webkit-scrollbar { display: none; }
+        .photo-slot { scroll-snap-align: center; flex: 0 0 90%; height: 350px; background-color: transparent; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .photo-slot img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1)); }
+
+        .falling-emoji { position: absolute; top: -50px; font-size: 24px; pointer-events: none; z-index: 1; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        .board { display: grid; grid-template-columns: repeat(3, 70px); grid-gap: 10px; margin: 25px auto; background: #fff; padding: 15px; border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,0.05); }
+        .cell { width: 70px; height: 70px; background-color: #fdf1f1; display: flex; align-items: center; justify-content: center; font-size: 2em; color: #d35400; border-radius: 12px; font-family: 'Playfair Display', serif; cursor: pointer; }
+        #s-error { background-color: #0c0c0c; color: #ff3333; font-family: 'Courier Prime', monospace; text-align: left; padding: 30px; justify-content: center; z-index: 999; }
+        .bypass-link { color: #555; text-decoration: underline; cursor: pointer; align-self: center; margin-top: 30px; }
+
+        .scrollable-letter { max-height: 45vh; overflow-y: auto; padding-right: 10px; margin-top: 15px; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+        .scrollable-letter::-webkit-scrollbar { width: 4px; }
+        .scrollable-letter::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+        /* --- THE PUBLIC PRIVACY SHIELD --- */
+        .vibe-blur {
+            filter: blur(12px) saturate(1.5);
+            user-select: none;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<audio id="bg-music" src="music.mp3" loop></audio>
+
+<div class="app-container" id="app">
+
+    <div id="s1" class="screen active">
+        <div class="card" id="s1-card" style="border: 2px dashed #8b2c2c; padding: 40px 20px; background: rgba(255, 255, 255, 0.98); min-height: 65vh; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; overflow: hidden;">
+            <div class="text-maroon">✦ The Online Sibling ✦</div>
+            <h2 style="color: #7a2020; font-family: 'Playfair Display', serif; font-size: 1.8em; margin: 15px 0;">Happy Birthdayyy!</h2>
+            <p style="text-align: center; color: #666; font-size: 0.9em; font-style: italic; margin-bottom: 15px;">
+                To the best online sister! You are looking absolute <b>georgios</b> today! (spelling ki chinta mat kro feelings smjho 😂)
+            </p>
+            <p id="s1-msg" style="color: #e74c3c; font-weight: bold; font-size: 0.85em; height: 20px; margin: 0;"></p>
+            <button class="btn" id="start-btn" style="margin-top: 15px; position: relative; z-index: 50;">Tap to Open</button>
+        </div>
+    </div>
+
+    <div id="s2" class="screen" style="justify-content: flex-start; padding-top: 20px;">
+        <div class="bday-container">
+            <div class="bday-bg-text">BIRTHDAY<br>BIRTHDAY<br>BIRTHDAY<br>BIRTHDAY</div>
+            <div class="bday-fg-text">HAPPY<br>BIRTHDAY</div>
+        </div>
+        <div class="card" style="margin-top: 15px; padding: 12px;">
+            <img src="bear-cake.png" style="width: 100%; border-radius: 8px; background: #fdf4f6;" alt="Cake Sticker">
+            <div class="ig-icons"><span>❤️</span> <span>💬</span> <span>✈️</span></div>
+            <p style="text-align: left; margin: 10px 0 0 0; font-size: 0.80em;"><b>Bhai</b> Wishing you a day filled with love, laughter, and all the things that bring you joy.</p>
+        </div>
+        <button class="btn" style="margin-top: 15px;" onclick="nextScreen('warning')">Continue</button>
+    </div>
+
+    <div id="s-warning" class="screen">
+        <div class="card" style="border: 2px solid #e67e22; background: #fffdf9;">
+            <div style="font-size: 2.5em; margin-bottom: 10px;">⚠️</div>
+            <h3 style="color: #d35400; margin-top: 0;">GAME PROTOCOL</h3>
+            <p style="text-align: center; font-weight: bold; color: #444; font-size: 0.95em; line-height: 1.6;">
+                Let the bhaiyya play his move. Wait until he plays his turn. Don't rush or the website can crash!
+            </p>
+        </div>
+        <button class="btn" style="background-color: #d35400;" onclick="nextScreen(3)">I Understand</button>
+    </div>
+
+    <div id="s3" class="screen">
+        <div class="text-maroon">Beat me for a chocolate ✦</div>
+        <div class="board" id="board"></div>
+        <p id="ttt-msg" style="font-weight: 700; font-size: 0.85em; opacity: 0; min-height: 20px; transition: opacity 0.3s;"></p>
+        <button class="btn" id="ttt-next" style="display:none; transition: transform 0.1s; margin-top: 20px;">Claim Treat</button>
+    </div>
+
+    <div id="s-error" class="screen">
+        <div style="font-size: 1.5em; font-weight: bold; margin-bottom: 20px;">SYSTEM_FAILURE_404</div>
+        <div style="color: #00ff00; font-size: 0.8em; margin-bottom: 20px; line-height: 1.5;">
+            > Initializing reward...<br>> ERROR: Chocolate not found.<br>> CAUSE: Bhai already ate it.<br>> STATUS: You get nothing.
+        </div>
+        <div class="bypass-link" onclick="nextScreen('chess')">[ Bypass Error ]</div>
+    </div>
+
+    <div id="s-chess" class="screen">
+        <img src="bear-smug.png" class="hero-sticker" alt="Smug Sticker" onerror="this.style.display='none'">
+        <div class="card" id="chess-card" style="min-height: 65vh; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; overflow: hidden;">
+            <div class="text-maroon">Answer Honestly ✦</div>
+            <h2 style="color: #7a2020; margin-bottom: 30px;">Who plays better chess?</h2>
+            
+            <div style="position: relative; width: 100%; height: 60px; display: flex; justify-content: flex-start; align-items: center; padding-left: 20px;">
+                <button class="btn" style="background-color: #27ae60; font-size: 1.1em; padding: 15px 35px; margin: 0;" onclick="triggerChessWin()">BHAI</button>
+                <button class="btn" id="btn-you" style="background-color: #7f8c8d; font-size: 0.9em; padding: 10px 20px; margin: 0; position: absolute; right: 20px;">You</button>
+            </div>
+            
+            <p id="chess-msg" style="color: #27ae60; font-weight: bold; font-size: 0.9em; opacity: 0; text-align: center; margin-top: 20px; padding: 0 10px;"></p>
+            <button class="btn" id="chess-next" style="display: none; padding: 10px 20px; font-size: 0.8em;" onclick="nextScreen(4)">Proceed</button>
+        </div>
+    </div>
+
+    <div id="s4" class="screen">
+        <img src="bear-kiss.png" class="hero-sticker" alt="Kiss Sticker">
+        <div class="card">
+            <img src="bear-reading.png" class="accent-sticker pos-top-right" alt="Small Sticker">
+            <div class="text-maroon">A Letter From Your Bhai ✦</div>
+            <div class="scrollable-letter vibe-blur">
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</p>
+                <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p>
+                <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est.</p>
+                <p>Amet consectetur adipiscing elit pellentesque habitant morbi tristique senectus. Pharetra vel turpis nunc eget lorem dolor. Nunc mi ipsum faucibus vitae aliquet nec ullamcorper.</p>
+                <p>Turpis tincidunt id aliquet risus feugiat in. Tempus egestas sed sed risus pretium quam vulputate dignissim suspendisse. Placerat orci nulla pellentesque dignissim enim sit.</p>
+                <p>Dictum fusce ut placerat orci nulla pellentesque dignissim enim. Quam lacus suspendisse faucibus interdum posuere lorem ipsum dolor sit. Velit egestas dui id ornare arcu.</p>
+            </div>
+        </div>
+        <button class="btn" onclick="nextScreen('video')">Next</button>
+    </div>
+
+    <div id="s-video" class="screen" style="padding: 10px;">
+        <div class="card" style="padding: 15px 10px; display: flex; flex-direction: column; align-items: center;">
+            <div class="text-maroon">Just for you ✦</div>
+            <video id="my-video" src="video.mp4" loop playsinline style="max-width: 100%; max-height: 45vh; border-radius: 12px; border: 2px solid #fdf4f6; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-top: 10px;"></video>
+        </div>
+        <button class="btn" onclick="nextScreen(5)">See Memories</button>
+    </div>
+
+    <div id="s5" class="screen" style="padding: 10px;">
+        <img src="bear-hug.png" class="hero-sticker" style="width: 120px;" alt="Hug Sticker">
+        <div class="card" style="padding: 15px 10px;">
+            <div class="text-maroon">Swipe For Memories ✦</div>
+            <div class="carousel vibe-blur">
+                <div class="photo-slot"><img src="photo1.jpg" alt="Memory 1"></div>
+                <div class="photo-slot"><img src="photo2.jpg" alt="Memory 2"></div>
+                <div class="photo-slot"><img src="photo3.jpg" alt="Memory 3"></div>
+                <div class="photo-slot"><img src="photo4.jpg" alt="Memory 4"></div>
+                <div class="photo-slot"><img src="photo5.jpg" alt="Memory 5"></div>
+                <div class="photo-slot"><img src="photo6.jpg" alt="Memory 6"></div>
+                <div class="photo-slot"><img src="photo7.jpg" alt="Memory 7"></div>
+                <div class="photo-slot"><img src="photo8.jpg" alt="Memory 8"></div>
+                <div class="photo-slot"><img src="photo9.jpg" alt="Memory 9"></div>
+                <div class="photo-slot"><img src="photo10.jpg" alt="Memory 10"></div>
+                <div class="photo-slot"><img src="photo11.jpg" alt="Memory 11"></div>
+                <div class="photo-slot"><img src="photo12.jpg" alt="Memory 12"></div>
+                <div class="photo-slot"><img src="photo13.jpg" alt="Memory 13"></div>
+                <div class="photo-slot"><img src="photo14.jpg" alt="Memory 14"></div>
+                <div class="photo-slot"><img src="photo15.jpg" alt="Memory 15"></div>
+                <div class="photo-slot"><img src="photo16.jpg" alt="Memory 16"></div>
+                <div class="photo-slot"><img src="photo17.jpg" alt="Memory 17"></div>
+                <div class="photo-slot"><img src="photo18.jpg" alt="Memory 18"></div>
+                <div class="photo-slot"><img src="photo19.jpg" alt="Memory 19"></div>
+                <div class="photo-slot"><img src="photo20.jpg" alt="Memory 20"></div>
+                <div class="photo-slot"><img src="photo21.jpg" alt="Memory 21"></div>
+            </div>
+        </div>
+        <button class="btn" onclick="nextScreen(6)">Finish</button>
+    </div>
+
+    <div id="s6" class="screen">
+        <img src="bear-blanket.png" class="hero-sticker" alt="Blanket Sticker">
+        <div class="card">
+            <div class="text-maroon">✦ From Your Bhai, With Love ✦</div>
+            <h2 style="color: #7a2020;">Thank You</h2>
+            <div class="text-maroon" style="font-size: 0.9em;">FOR ALWAYS BEING THERE ❤️</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function nextScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        let target = (id === 'error') ? 's-error' : (id === 'chess') ? 's-chess' : (id === 'video') ? 's-video' : (id === 'warning') ? 's-warning' : 's' + id;
+        document.getElementById(target).classList.add('active');
+        
+        let music = document.getElementById('bg-music');
+        let vid = document.getElementById('my-video');
+        
+        if (id === 2) {
+            music.volume = 1.0; 
+            music.play().catch(e => console.log("Audio play blocked"));
+        }
+        
+        if (id === 'video') {
+            music.pause(); 
+            if (vid) {
+                vid.currentTime = 0;
+                vid.muted = false;
+                vid.play().catch(e => {
+                    vid.setAttribute("controls", "true"); 
+                });
+            }
+        } else if (id === 5) {
+            if (vid) { vid.pause(); } 
+            music.play().catch(e => console.log("Audio play blocked")); 
+        }
+    }
+
+    // Screen 1: Absolute Trap Logic
+    const startBtn = document.getElementById('start-btn');
+    const startMsg = document.getElementById('s1-msg');
+    let startEscapes = 0;
+
+    function moveStartBtn(e) {
+        if (startEscapes < 19) {
+            e.preventDefault(); 
+            const card = document.getElementById('s1-card');
+            
+            // Switch to absolute positioning to trap it completely inside the card
+            startBtn.style.position = 'absolute';
+            startBtn.style.transform = 'none'; // Clears old bugged translation
+            
+            // Calculate absolute safe boundaries (Card Width minus Button Width)
+            const maxX = card.clientWidth - startBtn.clientWidth - 20; 
+            const maxY = card.clientHeight - startBtn.clientHeight - 20;
+            
+            // Generate coordinates and apply them directly
+            const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+            
+            startBtn.style.left = randomX + 'px';
+            startBtn.style.top = randomY + 'px';
+            
+            startEscapes++;
+            
+            if (startEscapes === 3 || startEscapes === 8 || startEscapes === 13) {
+                startMsg.innerText = "kya hua nahi dab rhaha 😂";
+            } else if (startEscapes === 17) {
+                startMsg.innerText = "yelo ab daba llo";
+            } else if (startEscapes === 18) {
+                startMsg.innerText = "iss bae seriosukyl";
+            } else if (startEscapes === 19) {
+                startMsg.innerText = "ok oky ye lo daba lo";
+                // Resets back to default flex centering
+                startBtn.style.position = 'relative';
+                startBtn.style.left = 'auto';
+                startBtn.style.top = 'auto';
+            }
+        }
+    }
+    
+    startBtn.addEventListener('touchstart', moveStartBtn, {passive: false});
+    startBtn.addEventListener('mouseover', moveStartBtn);
+    startBtn.addEventListener('click', function(e) { 
+        if (startEscapes < 19) { e.preventDefault(); } 
+        else { nextScreen(2); } 
+    });
+
+    // Emoji Rain Logic
+    const emojis = ['🌸', '✨', '💕', '🎈'];
+    const container = document.getElementById('app');
+    setInterval(() => {
+        if(document.querySelectorAll('.falling-emoji').length < 18) {
+            const el = document.createElement('div');
+            el.className = 'falling-emoji';
+            el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.animationDuration = (Math.random() * 3 + 4) + 's'; 
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 7000);
+        }
+    }, 400);
+
+    // Unbeatable Tic-Tac-Toe AI Logic
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = 'X';
+    let gameActive = true; 
+    let losses = 0;
+    const boardEl = document.getElementById('board');
+    const msgEl = document.getElementById('ttt-msg');
+    const winCombos = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function initGame() {
+        boardEl.innerHTML = '';
+        board.forEach((cell, i) => {
+            let div = document.createElement('div');
+            div.className = 'cell'; div.innerText = cell;
+            div.onclick = () => makeMove(i); boardEl.appendChild(div);
+        });
+    }
+
+    function checkWin(testBoard, player) { return winCombos.some(combo => combo.every(index => testBoard[index] === player)); }
+
+    function makeMove(i) {
+        if(board[i] === '' && gameActive && currentPlayer === 'X') {
+            board[i] = 'X'; initGame();
+            if(checkGameOver()) return;
+            currentPlayer = 'O'; setTimeout(aiMove, 400);
+        }
+    }
+
+    function aiMove() {
+        if (!gameActive) return;
+        let emptySpots = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
+        let move = -1;
+        if (losses < 3) {
+            for (let i of emptySpots) { let temp = [...board]; temp[i] = 'O'; if (checkWin(temp, 'O')) { move = i; break; } }
+            if (move === -1) { for (let i of emptySpots) { let temp = [...board]; temp[i] = 'X'; if (checkWin(temp, 'X')) { move = i; break; } } }
+            if (move === -1 && board[4] === '') move = 4;
+            if (move === -1) move = emptySpots[Math.floor(Math.random() * emptySpots.length)];
+        } else {
+            move = emptySpots[Math.floor(Math.random() * emptySpots.length)];
+        }
+        board[move] = 'O'; currentPlayer = 'X'; initGame(); checkGameOver();
+    }
+
+    function checkGameOver() {
+        let xWins = checkWin(board, 'X'); let oWins = checkWin(board, 'O'); let isDraw = !board.includes('');
+        if (xWins) {
+            msgEl.innerText = "Okay fine, you win. Chocolate unlocked!";
+            msgEl.style.color = "#27ae60"; msgEl.style.opacity = 1;
+            document.getElementById('ttt-next').style.display = 'block'; gameActive = false; return true;
+        } else if (oWins || isDraw) {
+            gameActive = false; losses++; msgEl.style.color = "#d35400"; msgEl.style.opacity = 1;
+            if (losses === 1) msgEl.innerText = "Lol nice try! Bhai wins. Try again.";
+            else if (losses === 2) msgEl.innerText = "Still losing? Come on 😂 Try again.";
+            else if (losses === 3) msgEl.innerText = "Okay okay, I'll go easy on you now...";
+            setTimeout(() => { board = ['', '', '', '', '', '', '', '', '']; currentPlayer = 'X'; gameActive = true; msgEl.style.opacity = 0; initGame(); }, 2500);
+            return true;
+        }
+        return false;
+    }
+    initGame();
+
+    const treatBtn = document.getElementById('ttt-next');
+    let escapes = 0;
+    function moveChocolateButton(e) {
+        if (escapes < 3) {
+            e.preventDefault(); 
+            const randomX = Math.floor(Math.random() * 150) - 75; const randomY = Math.floor(Math.random() * -120) - 40;
+            treatBtn.style.transform = `translate(${randomX}px, ${randomY}px)`; escapes++;
+        }
+    }
+    treatBtn.addEventListener('touchstart', moveChocolateButton, {passive: false});
+    treatBtn.addEventListener('mouseover', moveChocolateButton);
+    treatBtn.addEventListener('click', function() { if (escapes >= 3) { nextScreen('error'); } });
+
+    // Chess Prank Absolute Trap Logic
+    const btnYou = document.getElementById('btn-you');
+    function evadeYouButton(e) {
+        e.preventDefault();
+        const card = document.getElementById('chess-card');
+        
+        btnYou.style.position = 'absolute';
+        btnYou.style.transform = 'none'; // Clears old bugged translation
+        
+        const maxX = card.clientWidth - btnYou.clientWidth - 20;
+        const maxY = card.clientHeight - btnYou.clientHeight - 20;
+        
+        const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+        const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+        
+        btnYou.style.left = randomX + 'px';
+        btnYou.style.top = randomY + 'px';
+    }
+    btnYou.addEventListener('touchstart', evadeYouButton, {passive: false});
+    btnYou.addEventListener('mouseover', evadeYouButton);
+    btnYou.addEventListener('click', evadeYouButton);
+
+    function triggerChessWin() {
+        const msg = document.getElementById('chess-msg');
+        msg.innerText = "Arre I know I play better than you, thanks for accepting it! 😎";
+        msg.style.opacity = 1;
+        document.getElementById('chess-next').style.display = 'block';
+        btnYou.style.display = 'none'; 
+    }
+</script>
+
+</body>
+</html>
